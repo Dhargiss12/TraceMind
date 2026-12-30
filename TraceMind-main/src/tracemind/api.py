@@ -70,8 +70,12 @@ def format_alert(alert):
     }
 
 
-@app.get("/")
+@app.get("/", include_in_schema=False)
 def root():
+    react_index = FRONTEND_DIST / "index.html"
+
+    if react_index.exists():
+        return FileResponse(react_index, media_type="text/html")
 
     return {
         "product": "TraceMind",
