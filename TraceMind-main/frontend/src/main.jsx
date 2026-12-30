@@ -6,8 +6,6 @@ const fmt=v=>Number(v||0).toLocaleString();
 function App(){
  const [page,setPage]=useState('Overview'),[stats,setStats]=useState({}),[alerts,setAlerts]=useState([]),[events,setEvents]=useState([]),[selected,setSelected]=useState(null),[notes,setNotes]=useState([]),[evidence,setEvidence]=useState([]),[note,setNote]=useState(''),[query,setQuery]=useState(''),[filter,setFilter]=useState('All'),[busy,setBusy]=useState(false),[toast,setToast]=useState(''),[health,setHealth]=useState(false),[file,setFile]=useState(null);
  const refresh=async()=>{
-  // Keep each dashboard request independent: one failed endpoint must not
-  // prevent successful stats, alerts, events, or health responses updating.
   const results=await Promise.allSettled([
    api('/stats'),
    api('/alerts'),
@@ -21,14 +19,21 @@ function App(){
   if(alertsResult.status==='fulfilled') setAlerts(alertsResult.value.alerts||[]);
   if(eventsResult.status==='fulfilled') setEvents(eventsResult.value.events||[]);
 
-  const apiHealthy=healthResult.status==='fulfilled'
-   && healthResult.value.status==='healthy';
-  setHealth(apiHealthy);
+  // The dashboard is connected when its three data APIs are responding.
+  // /health is an auxiliary diagnostic endpoint, not the sole source of truth.
+  const dataApisHealthy =
+   statsResult.status==='fulfilled' &&
+   alertsResult.status==='fulfilled' &&
+   eventsResult.status==='fulfilled';
 
-  const failed=results.filter(result=>result.status==='rejected');
-  if(failed.length){
-   const messages=failed.map(result=>result.reason?.message||'Request failed');
-   setToast(`Some dashboard requests failed: ${messages.join('; ')}`);
+  setHealth(dataApisHealthy);
+
+  const failedDataApis=[statsResult,alertsResult,eventsResult]
+   .filter(result=>result.status==='rejected');
+
+  if(failedDataApis.length){
+   const messages=failedDataApis.map(result=>result.reason?.message||'Request failed');
+   setToast(`Dashboard API error: ${messages.join('; ')}`);
   }else{
    setToast('');
   }
