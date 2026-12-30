@@ -1,0 +1,3 @@
+user_id,session_id,alert_type,event_count,time_window_seconds,severity,explanation
+user_02,S004,Rapid File Access,25,60,HIGH,25 file accesses detected within 60 seconds
+user_03,S005,Repeated Failed Logins,5,60,HIGH,5 failed login attempts detected within 60 seconds

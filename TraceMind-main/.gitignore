@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+*.db
+*.sqlite3
+.DS_Store
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+
+# Test cache
+.pytest_cache/
+
+# Local databases
+*.db
+*.db-shm
+*.db-wal*
+
+# Python cache
+__pycache__/

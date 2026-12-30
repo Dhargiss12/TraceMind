@@ -1,0 +1,6 @@
+
+
+timestamp,user_id,event_type,resource,source_ip,label
+2026-12-19 10:00:00,user_01,login_success,system,192.168.1.10,0
+2026-12-19 10:01:00,user_02,login_failed,system,192.168.1.11,0
+2026-12-19 10:02:00,user_01,file_access,document_A,192.168.1.10,0

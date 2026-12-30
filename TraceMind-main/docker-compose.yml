@@ -1,0 +1,14 @@
+services:
+  tracemind:
+    build: .
+    container_name: tracemind
+    ports:
+      - "8000:8000"
+    environment:
+      TRACEMIND_DB_PATH: /app/data/tracemind.db
+    volumes:
+      - tracemind_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  tracemind_data:

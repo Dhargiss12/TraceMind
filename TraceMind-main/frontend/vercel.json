@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/stats/:path*", "destination": "https://tracemind-1.onrender.com/stats/:path*" },
+    { "source": "/alerts/:path*", "destination": "https://tracemind-1.onrender.com/alerts/:path*" },
+    { "source": "/events/:path*", "destination": "https://tracemind-1.onrender.com/events/:path*" },
+    { "source": "/analyse/:path*", "destination": "https://tracemind-1.onrender.com/analyse/:path*" },
+    { "source": "/health/:path*", "destination": "https://tracemind-1.onrender.com/health/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
