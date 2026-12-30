@@ -5,7 +5,34 @@ const api=async(path,opts={})=>{const r=await fetch(path,opts);let d={};try{d=aw
 const fmt=v=>Number(v||0).toLocaleString();
 function App(){
  const [page,setPage]=useState('Overview'),[stats,setStats]=useState({}),[alerts,setAlerts]=useState([]),[events,setEvents]=useState([]),[selected,setSelected]=useState(null),[notes,setNotes]=useState([]),[evidence,setEvidence]=useState([]),[note,setNote]=useState(''),[query,setQuery]=useState(''),[filter,setFilter]=useState('All'),[busy,setBusy]=useState(false),[toast,setToast]=useState(''),[health,setHealth]=useState(false),[file,setFile]=useState(null);
- const refresh=async()=>{try{const [s,a,e,h]=await Promise.all([api('/stats'),api('/alerts'),api('/events'),api('/health')]);setStats(s);setAlerts(a.alerts||[]);setEvents(e.events||[]);setHealth(h.status==='healthy')}catch(err){setHealth(false);setToast(err.message)}};
+ const refresh=async()=>{
+  // Keep each dashboard request independent: one failed endpoint must not
+  // prevent successful stats, alerts, events, or health responses updating.
+  const results=await Promise.allSettled([
+   api('/stats'),
+   api('/alerts'),
+   api('/events'),
+   api('/health')
+  ]);
+
+  const [statsResult,alertsResult,eventsResult,healthResult]=results;
+
+  if(statsResult.status==='fulfilled') setStats(statsResult.value);
+  if(alertsResult.status==='fulfilled') setAlerts(alertsResult.value.alerts||[]);
+  if(eventsResult.status==='fulfilled') setEvents(eventsResult.value.events||[]);
+
+  const apiHealthy=healthResult.status==='fulfilled'
+   && healthResult.value.status==='healthy';
+  setHealth(apiHealthy);
+
+  const failed=results.filter(result=>result.status==='rejected');
+  if(failed.length){
+   const messages=failed.map(result=>result.reason?.message||'Request failed');
+   setToast(`Some dashboard requests failed: ${messages.join('; ')}`);
+  }else{
+   setToast('');
+  }
+ };
  useEffect(()=>{refresh();const t=setInterval(refresh,15000);return()=>clearInterval(t)},[]);
  const choose=async a=>{setSelected(a);setPage('Investigations');try{const [n,e]=await Promise.all([api(`/alerts/${a.id}/notes`),api(`/alerts/${a.id}/evidence`)]);setNotes(n.notes||[]);setEvidence(e.evidence||[])}catch(err){setToast(err.message)}};
  const run=async()=>{setBusy(true);try{const d=await api('/analyse/live');setToast(d.status==='no_events'?'No events yet. Load demo data or import a CSV.':`Analysis complete · ${d.total_alerts} alert groups detected`);await refresh()}catch(e){setToast(e.message)}finally{setBusy(false)}};
